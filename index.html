@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Do you know me?</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root { --pink-100:#ffe4f0; --pink-300:#ff9ec9; --pink-500:#ff4f9a; --pink-700:#c2185b; --ink:#4a0f2b; }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  html, body { height:100%; }
+  body {
+    font-family:'Fredoka','Trebuchet MS',sans-serif; color:var(--ink);
+    background:linear-gradient(135deg,#ffd1e8,#ff9ec9,#ffc2e0,#ff7fb8);
+    background-size:400% 400%; animation:bgShift 12s ease infinite;
+    overflow:hidden; display:grid; place-items:center; padding:20px;
+  }
+  @keyframes bgShift { 0%{background-position:0% 50%} 50%{background-position:100% 50%} 100%{background-position:0% 50%} }
+
+  .heart { position:fixed; bottom:-60px; font-size:24px; opacity:.7; animation:floatUp linear infinite; pointer-events:none; user-select:none; z-index:1; }
+  @keyframes floatUp { to { transform:translateY(-115vh) rotate(40deg); opacity:0; } }
+
+  .screen {
+    position:relative; z-index:2; width:min(92vw,520px); padding:40px 26px 48px; text-align:center;
+    background:rgba(255,255,255,.72); backdrop-filter:blur(8px); border:4px solid #fff; border-radius:36px;
+    box-shadow:0 20px 60px rgba(194,24,91,.3); animation:popIn .8s cubic-bezier(.2,1.4,.4,1) both;
+  }
+  .screen[hidden] { display:none; }
+  @keyframes popIn { from{transform:scale(.6) rotate(-4deg);opacity:0} to{transform:scale(1) rotate(0);opacity:1} }
+
+  .emoji { font-size:72px; display:inline-block; animation:wiggle 2s ease-in-out infinite; }
+  @keyframes wiggle { 0%,100%{transform:rotate(-8deg) scale(1)} 50%{transform:rotate(8deg) scale(1.12)} }
+
+  h1 { font-size:clamp(1.8rem,6.5vw,2.8rem); font-weight:700; color:var(--pink-700); margin:10px 0 8px; }
+  p.sub { font-size:1.1rem; margin-bottom:30px; }
+  .tag { display:inline-block; background:var(--pink-100); color:var(--pink-700); font-weight:600; padding:4px 16px; border-radius:999px; font-size:.95rem; margin-bottom:6px; }
+
+  button { font-family:inherit; font-size:1.2rem; font-weight:600; border:none; border-radius:999px; padding:14px 34px; cursor:pointer; transition:transform .15s ease, box-shadow .15s ease; }
+  button:focus-visible { outline:4px solid var(--pink-700); outline-offset:3px; }
+
+  .buttons { position:relative; display:flex; gap:20px; justify-content:center; align-items:center; min-height:64px; }
+  #yes, .primary { background:var(--pink-500); color:#fff; box-shadow:0 8px 0 var(--pink-700); }
+  #yes { font-size:1.3rem; animation:pulse 1.4s ease-in-out infinite; }
+  #yes:hover, .primary:hover { transform:translateY(-3px) scale(1.06); }
+  #yes:active, .primary:active { transform:translateY(6px); box-shadow:0 2px 0 var(--pink-700); }
+  @keyframes pulse { 0%,100%{scale:1} 50%{scale:1.06} }
+  #no { background:#fff; color:var(--pink-700); box-shadow:0 8px 0 var(--pink-300); transition:left .25s ease, top .25s ease; }
+  .toast { margin-top:28px; min-height:1.5em; font-weight:600; color:var(--pink-700); }
+
+  /* quiz options */
+  .options { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+  .opt { background:#fff; color:var(--ink); box-shadow:0 7px 0 var(--pink-300); padding:18px 10px; font-size:1.15rem; }
+  .opt .big { display:block; font-size:2.2rem; margin-bottom:4px; }
+  .opt:hover { transform:translateY(-4px) rotate(-1.5deg); background:var(--pink-100); }
+  .opt:active { transform:translateY(5px); box-shadow:0 2px 0 var(--pink-300); }
+  .opt.right { background:#c8f7d4; box-shadow:0 7px 0 #5cc27a; animation:jump .6s ease; }
+  @keyframes jump { 40%{transform:translateY(-18px) scale(1.1)} }
+  .progress { display:flex; gap:8px; justify-content:center; margin-bottom:12px; }
+  .dot { width:12px; height:12px; border-radius:50%; background:var(--pink-300); opacity:.5; }
+  .dot.on { opacity:1; background:var(--pink-500); transform:scale(1.25); }
+
+  /* SLAP overlay */
+  #slap { position:fixed; inset:0; z-index:50; display:none; place-items:center; text-align:center; background:rgba(255,40,100,.55); }
+  #slap.show { display:grid; animation:flash .9s ease; }
+  @keyframes flash { 0%{background:#fff} 15%{background:rgba(255,20,80,.9)} 100%{background:rgba(255,40,100,.55)} }
+  #slap .hand { position:absolute; top:50%; left:0; font-size:min(70vw,420px); line-height:1; animation:slapHand .55s cubic-bezier(.2,.9,.3,1) forwards; }
+  @keyframes slapHand { 0%{transform:translate(-120%,-50%) rotate(-40deg)} 60%{transform:translate(35vw,-50%) rotate(15deg) scale(1.1)} 100%{transform:translate(30vw,-50%) rotate(8deg)} }
+  #slap .msg { position:relative; z-index:2; animation:msgIn .4s .45s both; padding:20px; }
+  @keyframes msgIn { from{transform:scale(.3);opacity:0} to{transform:scale(1);opacity:1} }
+  #slap .msg h2 { font-size:clamp(3rem,16vw,7rem); color:#fff; text-shadow:0 6px 0 var(--pink-700); }
+  #slap .msg p { color:#fff; font-size:1.3rem; font-weight:600; margin:6px 0 24px; }
+  #slap .msg button { background:#fff; color:var(--pink-700); box-shadow:0 8px 0 var(--pink-300); }
+  body.shake { animation:shake .5s; }
+  @keyframes shake { 0%,100%{transform:translate(0)} 20%{transform:translate(-18px,8px) rotate(-1deg)} 40%{transform:translate(16px,-10px) rotate(1deg)} 60%{transform:translate(-12px,6px)} 80%{transform:translate(8px,-4px)} }
+
+  /* gift */
+  .gift { font-size:110px; background:none; box-shadow:none; padding:0; animation:giftShake 1.2s ease-in-out infinite; }
+  .gift:hover { transform:scale(1.1); }
+  @keyframes giftShake { 0%,100%{transform:rotate(0)} 10%{transform:rotate(-12deg)} 20%{transform:rotate(12deg)} 30%{transform:rotate(-8deg)} 40%{transform:rotate(8deg)} 50%{transform:rotate(0)} }
+  .letter { background:#fff; border-radius:20px; padding:22px; margin-top:18px; box-shadow:0 8px 0 var(--pink-300); animation:popIn .7s both; line-height:1.55; }
+  .letter[hidden] { display:none; }
+  #confetti { position:fixed; inset:0; z-index:40; pointer-events:none; }
+
+  @media (prefers-reduced-motion:reduce) { body, .heart, .emoji, #yes, .gift { animation:none; } }
+</style>
+</head>
+<body>
+<canvas id="confetti"></canvas>
+
+<!-- SCREEN 1 -->
+<main class="screen" id="s1">
+  <div class="emoji">🥺</div>
+  <h1>Do you know me?</h1>
+  <p class="sub">Think carefully before you answer...</p>
+  <div class="buttons" id="buttons">
+    <button id="yes">Yes</button>
+    <button id="no">No</button>
+  </div>
+  <p class="toast" id="toast" aria-live="polite"></p>
+</main>
+
+<!-- QUIZ SCREEN (reused for each question) -->
+<main class="screen" id="quiz" hidden>
+  <div class="progress" id="progress"></div>
+  <div class="emoji" id="qEmoji">🍊</div>
+  <span class="tag" id="qTag"></span>
+  <h1 id="qTitle"></h1>
+  <p class="sub" id="qSub"></p>
+  <div class="options" id="options"></div>
+</main>
+
+<!-- FINAL SCREEN -->
+<main class="screen" id="end" hidden>
+  <div class="emoji">🥰</div>
+  <h1>Thank you for attempting the quiz!</h1>
+  <p class="sub" id="endSub">I made you something. Tap the gift!</p>
+  <button class="gift" id="gift" aria-label="Open the gift">🎁</button>
+  <div class="letter" id="letter" hidden>
+    <strong>Surprise! 🎉</strong><br>
+    You passed with flying colours. Okay, a few slaps along the way, but you made it.
+    Thank you for playing along, you're officially the person who knows me best. 💖
+    <br><br><em>(Tap anywhere for more hearts)</em>
+  </div>
+</main>
+
+<!-- SLAP OVERLAY -->
+<div id="slap" role="alert">
+  <div class="hand">🖐️</div>
+  <div class="msg">
+    <h2>SLAP!</h2>
+    <p id="slapText">Wrong answer 😤</p>
+    <button id="retry">Retry</button>
+  </div>
+</div>
+
+<script>
+/* ---------- floating hearts ---------- */
+const symbols = ['💗','💖','💕','🌸','💘','✨'];
+for (let i = 0; i < 22; i++) {
+  const h = document.createElement('span');
+  h.className = 'heart';
+  h.textContent = symbols[Math.floor(Math.random()*symbols.length)];
+  h.style.left = Math.random()*100 + 'vw';
+  h.style.fontSize = 16 + Math.random()*28 + 'px';
+  h.style.animationDuration = 7 + Math.random()*9 + 's';
+  h.style.animationDelay = -Math.random()*14 + 's';
+  document.body.appendChild(h);
+}
+
+const $ = id => document.getElementById(id);
+const show = id => { ['s1','quiz','end'].forEach(s => $(s).hidden = (s !== id)); };
+
+/* ---------- screen 1: "No" never works ---------- */
+const noBtn = $('no'), yesBtn = $('yes'), toast = $('toast');
+const taunts = ['Nice try 😏','That button is broken 🙈','Too slow! 💨','Nope, not happening 💅','Just press Yes already 💖','Are you sure you know me? 😜'];
+let dodges = 0;
+function dodge() {
+  noBtn.style.position = 'fixed';
+  const pad = 12;
+  noBtn.style.left = Math.max(pad, Math.random()*(innerWidth - noBtn.offsetWidth - pad)) + 'px';
+  noBtn.style.top  = Math.max(pad, Math.random()*(innerHeight - noBtn.offsetHeight - pad)) + 'px';
+  toast.textContent = taunts[dodges++ % taunts.length];
+  yesBtn.style.fontSize = 1.3 * Math.min(1 + dodges*0.08, 1.8) + 'rem';
+}
+['mouseenter','pointerdown','touchstart','click','focus'].forEach(e =>
+  noBtn.addEventListener(e, ev => { ev.preventDefault(); dodge(); }, { passive:false }));
+
+yesBtn.addEventListener('click', () => {
+  noBtn.style.display = 'none';
+  startQuiz();
+});
+
+/* ---------- quiz ---------- */
+const questions = [
+  {
+    emoji:'🤨', tag:'Oh really?', title:'Then what is my favourite fruit?', sub:'Pick one. Choose wisely.',
+    options:[['🍊','Orange'],['🥭','Mango'],['🍎','Apple'],['🍌','Banana']],
+    correct:['Orange'], wrong:['Not even close 😤','Do you even know me?! 🙄','Try again, stranger 😒']
+  },
+  {
+    emoji:'🍰', tag:'Okay, round 2', title:'What is my favourite dessert?', sub:'Hint: it is very sweet.',
+    options:[['🍦','Ice cream'],['🍰','Cake'],['🍮','Gulab jamun'],['🥧','Pie']],
+    correct:['Ice cream','Cake'], wrong:['Wrong dessert, wrong life 😤','Ouch. That hurt me too 💔','Think sweeter 🍬']
+  }
+];
+let qi = 0, lastWrong = 0;
+
+function startQuiz() { qi = 0; loadQuestion(); }
+
+function loadQuestion() {
+  const q = questions[qi];
+  show('quiz');
+  $('qEmoji').textContent = q.emoji;
+  $('qTag').textContent = q.tag;
+  $('qTitle').textContent = q.title;
+  $('qSub').textContent = q.sub;
+  $('progress').innerHTML = questions.map((_, i) => `<span class="dot ${i===qi?'on':''}"></span>`).join('');
+  const box = $('options'); box.innerHTML = '';
+  [...q.options].sort(() => Math.random() - .5).forEach(([icon, name]) => {
+    const b = document.createElement('button');
+    b.className = 'opt';
+    b.innerHTML = `<span class="big">${icon}</span>${name}`;
+    b.addEventListener('click', () => answer(b, name, q));
+    box.appendChild(b);
+  });
+}
+
+function answer(btn, name, q) {
+  if (q.correct.includes(name)) {
+    btn.classList.add('right');
+    burst(innerWidth/2, innerHeight/2, 60);
+    document.querySelectorAll('.opt').forEach(o => o.disabled = true);
+    setTimeout(() => { qi++; qi < questions.length ? loadQuestion() : finish(); }, 1100);
+  } else {
+    slap(q.wrong[lastWrong++ % q.wrong.length]);
+  }
+}
+
+/* ---------- slap ---------- */
+function slap(text) {
+  $('slapText').textContent = text;
+  const o = $('slap');
+  o.classList.remove('show'); void o.offsetWidth; // restart animation
+  o.classList.add('show');
+  document.body.classList.remove('shake'); void document.body.offsetWidth;
+  setTimeout(() => document.body.classList.add('shake'), 250);
+}
+$('retry').addEventListener('click', () => $('slap').classList.remove('show'));
+
+/* ---------- finish + surprise ---------- */
+function finish() { show('end'); burst(innerWidth/2, innerHeight/3, 120); }
+$('gift').addEventListener('click', () => {
+  $('gift').style.display = 'none';
+  $('endSub').style.display = 'none';
+  $('letter').hidden = false;
+  for (let i = 0; i < 5; i++) setTimeout(() => burst(Math.random()*innerWidth, Math.random()*innerHeight/1.5, 80), i*250);
+});
+$('end').addEventListener('click', e => { if (!$('letter').hidden) burst(e.clientX, e.clientY, 30); });
+
+/* ---------- confetti ---------- */
+const cv = $('confetti'), ctx = cv.getContext('2d');
+let parts = [], running = false;
+function resize() { cv.width = innerWidth; cv.height = innerHeight; }
+resize(); addEventListener('resize', resize);
+function burst(x, y, n) {
+  const colors = ['#ff4f9a','#ff9ec9','#fff','#ffd54f','#c2185b','#7be0ad'];
+  for (let i = 0; i < n; i++) {
+    const a = Math.random()*Math.PI*2, s = 4 + Math.random()*9;
+    parts.push({ x, y, vx:Math.cos(a)*s, vy:Math.sin(a)*s - 4, r:4 + Math.random()*6, c:colors[i%colors.length], life:90 + Math.random()*40, rot:Math.random()*6 });
+  }
+  if (!running) { running = true; requestAnimationFrame(tick); }
+}
+function tick() {
+  ctx.clearRect(0, 0, cv.width, cv.height);
+  parts = parts.filter(p => p.life > 0);
+  parts.forEach(p => {
+    p.x += p.vx; p.y += p.vy; p.vy += .25; p.vx *= .99; p.life--; p.rot += .2;
+    ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.rot);
+    ctx.globalAlpha = Math.min(1, p.life/30);
+    ctx.fillStyle = p.c; ctx.fillRect(-p.r, -p.r/2, p.r*2, p.r);
+    ctx.restore();
+  });
+  parts.length ? requestAnimationFrame(tick) : (running = false);
+}
+</script>
+</body>
+</html>
